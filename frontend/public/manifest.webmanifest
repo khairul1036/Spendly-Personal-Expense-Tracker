@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Spendly Expense Tracker",
+  "short_name": "Spendly",
+  "description": "Track your money. Manage your month.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "icons": [
+    { "src": "/icons/spendly-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/spendly-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
