@@ -31,3 +31,6 @@ Build with `npm ci` and then `npm run build`. Set `NODE_ENV=production`, `APP_OR
 ## Checks
 
 `npm test` runs the backend tests. Integration checks use a uniquely named database on the local MongoDB instance and remove that database after the run. Set `TEST_MONGODB_URI` to use a different test server. `npm run build` verifies the production frontend.
+
+চালাতে প্রজেক্ট ফোল্ডারে npm.cmd run dev দিয়ে localhost:5173 খুলুন।
+
