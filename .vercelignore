@@ -1,0 +1,10 @@
+.env
+.env.*
+**/.env
+**/.env.*
+.vercel
+.npm-cache
+**/dist
+node_modules
+**/node_modules
+backend/test

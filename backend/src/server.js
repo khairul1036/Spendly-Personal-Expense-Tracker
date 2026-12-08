@@ -3,8 +3,8 @@ import { randomBytes } from 'node:crypto';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
+import { connectDatabase } from './database.js';
 import { startMonthlyJob } from './jobs/monthlyExpense.js';
-import { Balance, Category, Expense, FixedExpense, User } from './models.js';
 
 dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)), quiet: true });
 const production = process.env.NODE_ENV === 'production';
@@ -19,10 +19,10 @@ if (production && (origin.protocol !== 'https:' || !process.env.MONGODB_URI)) {
   throw new Error('Production requires an HTTPS APP_ORIGIN and MONGODB_URI');
 }
 if (!Number.isSafeInteger(trustProxy) || trustProxy < 0) throw new Error('TRUST_PROXY must be a nonnegative integer');
-await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/spendly', { serverSelectionTimeoutMS: 5000 });
-await Promise.all([Balance, Expense, FixedExpense, Category, User].map((model) => model.init()));
+await connectDatabase(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/spendly');
 const app = createApp({
-  production, secret, origin: origin.origin, trustProxy,
+  production, secret, trustProxy,
+  origins: production ? [origin.origin] : [origin.origin, 'http://localhost:' + localPort],
   frontend: fileURLToPath(new URL('../../frontend/dist/', import.meta.url)),
 });
 const server = app.listen(port, () => console.log('Spendly API listening on port ' + port));

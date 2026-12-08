@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/api/:path+", "destination": "/api/dispatch?__spendlyPath=:path" },
+    { "source": "/:page(login|register|expenses|balance|fixed-expenses|reports|settings)", "destination": "/index.html" }
+  ],
+  "crons": [
+    { "path": "/api/cron/fixed-expenses", "schedule": "0 18 * * *" }
+  ]
+}

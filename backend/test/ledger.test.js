@@ -27,6 +27,7 @@ test('account security, CRUD, monthly snapshots, automatic deductions and report
   const month = currentMonth();
   const priorMonth = shiftMonth(month, -1);
   const secret = 'test-' + randomUUID();
+  const cronSecret = randomUUID();
   const route = '/dashboard?month=' + month;
   const standard = { method: 'POST' };
 
@@ -41,15 +42,16 @@ test('account security, CRUD, monthly snapshots, automatic deductions and report
     dbName, serverSelectionTimeoutMS: 5000,
   });
   await Promise.all([Balance, Category, Expense, FixedExpense, User].map((model) => model.init()));
-  const server = createApp({ secret, origin }).listen(0, '127.0.0.1');
+  const server = createApp({ secret, origin, cronSecret }).listen(0, '127.0.0.1');
   t.after(() => new Promise((resolve) => server.close(resolve)));
   await once(server, 'listening');
 
-  async function request(path, { method = 'GET', cookie, body, csrf = true, requestOrigin = origin } = {}) {
+  async function request(path, { method = 'GET', cookie, body, csrf = true, requestOrigin = origin, authorization } = {}) {
     const response = await fetch('http://127.0.0.1:' + server.address().port + '/api' + path, {
       method,
       headers: {
         Origin: requestOrigin, ...(cookie && { Cookie: cookie }),
+        ...(authorization && { Authorization: authorization }),
         ...(csrf && method !== 'GET' && { 'X-Spendly-Request': '1' }),
         ...(body && { 'Content-Type': 'application/json' }),
       },
@@ -73,6 +75,10 @@ test('account security, CRUD, monthly snapshots, automatic deductions and report
     return { account, cookie: response.cookie.split(';')[0], userId: response.body.id };
   }
   assert.equal((await request(route)).status, 401);
+  const cron = '/cron/fixed-expenses';
+  assert.equal((await request(cron)).status, 401);
+  assert.equal((await request(cron, { authorization: 'Bearer ' + randomUUID() })).status, 401);
+  assert.equal((await request(cron, { authorization: 'Bearer ' + cronSecret })).status, 204);
   assert.equal((await request('/auth/register', { ...standard, csrf: false })).status, 403);
   assert.equal((await request('/auth/register', { ...standard, requestOrigin: 'https://other.example' })).status, 403);
 

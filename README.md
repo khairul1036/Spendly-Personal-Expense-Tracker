@@ -26,6 +26,14 @@ To preview the built app and its service worker locally, run `npm run build` and
 
 ## Production
 
+### Vercel
+
+`vercel.json` builds the Vite frontend and serves Express through the root `api` function. Link the repository root and set `MONGODB_URI`, `JWT_SECRET`, and `CRON_SECRET` in the Vercel production environment. Enable Vercel's system environment variables. Set `APP_ORIGIN` to the HTTPS frontend origin when using a specific production domain. The browser uses relative `/api` URLs, so frontend and API share an origin and session cookie.
+
+The scheduled route checks recurring expenses daily starting at midnight in Asia/Dhaka. The existing ledger requests also process fixed expenses that are due when a user opens the app.
+
+### Standalone Express
+
 Build with `npm ci` and then `npm run build`. Set `NODE_ENV=production`, `APP_ORIGIN` to your HTTPS origin, `MONGODB_URI` to your authenticated database connection, and `JWT_SECRET` to a randomly generated secret of at least 32 characters. Set `TRUST_PROXY` to the number of trusted proxy hops if applicable. Run `npm start` behind HTTPS. Express serves the frontend and API from the same origin. Keep the backend running to process recurring expenses.
 
 ## Checks
